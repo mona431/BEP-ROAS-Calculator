@@ -1,0 +1,481 @@
+import React, { useState, useEffect } from 'react';
+import { Calculator, Info, AlertTriangle, TrendingUp, DollarSign, PieChart, ShieldCheck, HelpCircle, X, Check } from 'lucide-react';
+
+const PLATFORMS = [
+  { id: 'own', name: '자사몰 (카페24 등)', rate: 2.7, range: '1.8~3.5%' },
+  { id: 'naver', name: '스마트스토어', rate: 4.8, range: '3.98~5.63%' },
+  { id: 'coupang', name: '쿠팡 (판매자배송)', rate: 7.5, range: '4~10.9%' },
+  { id: 'openmarket', name: '11번가/G마켓 등', rate: 11.0, range: '9~13%' },
+  { id: 'fashion', name: '지그재그/에이블리', rate: 6.3, range: '5.5~7%' },
+  { id: 'ssg', name: '종합몰 (SSG/롯데)', rate: 12.5, range: '10~15%' },
+  { id: 'ohou', name: '오늘의집', rate: 18.5, range: '15~22%' },
+  { id: 'musinsa', name: '무신사', rate: 27.5, range: '25~30%' },
+];
+
+const BepRoasCalculator = () => {
+  // --- 상태 관리 (State Management) ---
+  const [mode, setMode] = useState('lite'); // 'lite' or 'pro'
+  const [isVatChecked, setIsVatChecked] = useState(false);
+  
+  // 이미지 로드 상태 관리
+  const [imgError, setImgError] = useState(false);
+  
+  // 플랫폼 선택 툴팁 표시 상태 관리
+  const [showPlatformSelector, setShowPlatformSelector] = useState(false);
+  
+  // 선택된 플랫폼 관리 (Set 사용 불가로 배열 사용)
+  const [selectedPlatformIds, setSelectedPlatformIds] = useState(['naver']); // 기본값 스마트스토어
+
+  const [inputs, setInputs] = useState({
+    // Step 1: 변동비 (공통)
+    sellingPrice: 39000,
+    costPrice: 15000,
+    packingShipping: 3000,
+    marketFeeRate: 4.8, // 기본값 (스마트스토어 평균)
+    variableEtc: 500,
+    
+    // Step 2: 고정비 (Lite 모드)
+    fixedTotalLite: 3000000,
+    
+    // Step 2: 고정비 (Pro 모드)
+    labor: 2500000,
+    rent: 1000000,
+    solution: 100000,
+    fixedEtc: 400000,
+    
+    // Step 3: 목표
+    targetQuantity: 500
+  });
+
+  // --- 계산 로직 (Calculation Logic) ---
+  
+  // 1. VAT 계산 (단순화: (판매가-원가) * 10%)
+  const vatAmount = isVatChecked ? (inputs.sellingPrice - inputs.costPrice) * 0.1 : 0;
+
+  // 1-1. 마켓 수수료 금액 계산 (판매가 * 수수료율%)
+  const marketFeeAmount = Math.round(inputs.sellingPrice * (inputs.marketFeeRate / 100));
+  
+  // 2. 총 변동비 (B)
+  const totalVariableCost = 
+    Number(inputs.costPrice) + 
+    Number(inputs.packingShipping) + 
+    marketFeeAmount + // 계산된 수수료 금액 적용
+    Number(inputs.variableEtc) + 
+    (vatAmount > 0 ? vatAmount : 0);
+
+  // 3. 개당 공헌이익 (Contribution Margin)
+  const contributionMargin = inputs.sellingPrice - totalVariableCost;
+
+  // 4. 총 고정비 (C) - 모드에 따라 다름
+  const totalFixedCost = mode === 'lite' 
+    ? Number(inputs.fixedTotalLite)
+    : Number(inputs.labor) + Number(inputs.rent) + Number(inputs.solution) + Number(inputs.fixedEtc);
+
+  // 5. 개당 고정비 부담액 (D)
+  // 목표 판매량이 0이면 0으로 처리 (Infinity 방지)
+  const fixedPerUnit = inputs.targetQuantity > 0 ? totalFixedCost / inputs.targetQuantity : 0;
+
+  // 6. 최종 개당 원가
+  const finalUnitCost = totalVariableCost + fixedPerUnit;
+
+  // 7. BEP ROAS 계산
+  // 공식: 판매가 / (판매가 - (변동비+개당고정비)) * 100
+  // 즉: 매출 / (남은 이익 = 광고비 한도)
+  const profitBeforeAds = contributionMargin - fixedPerUnit;
+  
+  let bepRoas = 0;
+  let isImpossible = false; // 이익 실현 불가 여부
+  let statusMessage = "안정적인 수익 구간입니다.";
+  let statusColor = "text-green-600";
+
+  if (profitBeforeAds <= 0) {
+    isImpossible = true;
+    bepRoas = 0;
+    statusMessage = "구조적 적자 상태입니다. 판매할수록 손해입니다.";
+    statusColor = "text-red-500";
+  } else {
+    bepRoas = (inputs.sellingPrice / profitBeforeAds) * 100;
+    
+    // ROAS 난이도 판별
+    if (bepRoas > 1000) {
+      statusMessage = "목표 ROAS가 너무 높습니다. 비용 절감이 필요합니다.";
+      statusColor = "text-orange-500";
+    } else if (bepRoas < 200) {
+      statusMessage = "매우 여유로운 마진 구간입니다!";
+      statusColor = "text-blue-500";
+    }
+  }
+
+  // --- 핸들러 (Handlers) ---
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setInputs({
+      ...inputs,
+      [name]: Number(value)
+    });
+  };
+
+  // 플랫폼 토글 핸들러
+  const handlePlatformToggle = (platformId) => {
+    let newSelectedIds = [...selectedPlatformIds];
+    if (newSelectedIds.includes(platformId)) {
+      newSelectedIds = newSelectedIds.filter(id => id !== platformId);
+    } else {
+      newSelectedIds.push(platformId);
+    }
+    
+    setSelectedPlatformIds(newSelectedIds);
+
+    // 평균 수수료율 계산 및 업데이트
+    if (newSelectedIds.length > 0) {
+      const totalRate = newSelectedIds.reduce((sum, id) => {
+        const platform = PLATFORMS.find(p => p.id === id);
+        return sum + (platform ? platform.rate : 0);
+      }, 0);
+      const avgRate = totalRate / newSelectedIds.length;
+      
+      setInputs(prev => ({
+        ...prev,
+        marketFeeRate: Number(avgRate.toFixed(2)) // 소수점 2자리까지
+      }));
+    } else {
+      // 선택된 게 없으면 0으로 초기화하지 않고 기존 값 유지하거나 0으로 설정
+      // 여기서는 0으로 설정
+      setInputs(prev => ({
+        ...prev,
+        marketFeeRate: 0
+      }));
+    }
+  };
+
+  // 숫자 포맷팅 (콤마)
+  const fmt = (num) => Math.round(num).toLocaleString('ko-KR');
+
+  // --- UI 렌더링 ---
+  return (
+    <div className="min-h-screen bg-slate-100 py-6 px-4 font-sans text-slate-800 flex justify-center">
+      <div className="w-full max-w-xl flex flex-col gap-4">
+        
+        {/* Main Card */}
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+          
+          {/* Header */}
+          <div className="bg-indigo-600 p-6 text-white text-center shadow-md relative z-10">
+            {/* Logo Area */}
+            <div className="flex flex-col items-center justify-center gap-0 mb-3">
+              {/* 이미지 로드 시도 */}
+              {!imgError ? (
+                <>
+                  <img 
+                    src="./BRFST_Logo_W.png" 
+                    alt="Breakfast Logo" 
+                    className="h-24 object-contain opacity-100 hover:opacity-100 transition-opacity brightness-0 invert"
+                    onError={() => setImgError(true)}
+                  />
+                  <p className="text-white text-lg font-semibold tracking-wide">BEP ROAS Calculator</p>
+                </>
+              ) : (
+                /* 이미지 로드 실패 시 보여줄 텍스트 로고 (Breakfast 스타일) */
+                <h1 className="text-2xl font-bold flex items-center justify-center gap-2 tracking-tight">
+                  Breakfast <span className="text-indigo-200 font-light text-lg">| BEP Calculator</span>
+                </h1>
+              )}
+            </div>
+
+            {/* Description & Definition Box */}
+            <div className="bg-indigo-700/60 rounded-xl p-4 text-left border border-indigo-500/30 backdrop-blur-sm">
+              <p className="text-indigo-100 text-sm mb-0.5 leading-relaxed">
+                Breakfast는 막연한 감이 아닌, 검증된 논리로 움직입니다.
+              </p>
+              <p className="text-indigo-100 text-sm mb-3 leading-relaxed">
+                정확한 BEP ROAS를 계산해 불확실한 숫자를 명확한 성장의 지표로 바꿔드립니다.
+              </p>
+              
+              <div className="bg-indigo-800/50 rounded-lg p-3 text-xs text-indigo-200">
+                <div className="flex items-center gap-1.5 font-bold text-yellow-400 mb-1">
+                  <Info size={14} />
+                  <span>BEP ROAS란?</span>
+                </div>
+                손익분기점(Break-even Point)을 달성하기 위해 필요한 <span className="text-white border-b border-indigo-400/50">최소한의 광고 효율</span>을 의미합니다.
+              </div>
+            </div>
+          </div>
+
+          {/* Mode Toggle */}
+          <div className="flex border-b border-slate-200 bg-slate-50">
+            <button 
+              onClick={() => setMode('lite')}
+              className={`flex-1 py-4 text-sm font-bold flex items-center justify-center gap-2 transition-all duration-200
+                ${mode === 'lite' 
+                  ? 'bg-white text-indigo-600 border-b-2 border-indigo-600 shadow-sm' 
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`}
+            >
+              <ShieldCheck size={16} />
+              간편 모드 (보안)
+            </button>
+            <button 
+              onClick={() => setMode('pro')}
+              className={`flex-1 py-4 text-sm font-bold flex items-center justify-center gap-2 transition-all duration-200
+                ${mode === 'pro' 
+                  ? 'bg-white text-indigo-600 border-b-2 border-indigo-600 shadow-sm' 
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`}
+            >
+              <PieChart size={16} />
+              상세 모드 (분석)
+            </button>
+          </div>
+
+          <div className="p-6 space-y-8">
+            
+            {/* Section 1: 변동비 입력 */}
+            <section className="animate-fade-in-down">
+              <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span className="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                개당 변동비 (1개 팔 때 비용)
+              </h2>
+              
+              <div className="space-y-3 bg-white">
+                <InputGroup label="① 판매가 (객단가)" name="sellingPrice" value={inputs.sellingPrice} onChange={handleChange} highlight />
+                <InputGroup label="② 매입원가" name="costPrice" value={inputs.costPrice} onChange={handleChange} />
+                <InputGroup label="③ 포장/배송비" name="packingShipping" value={inputs.packingShipping} onChange={handleChange} />
+                
+                {/* 4. 마켓 수수료 (%) 입력 부분 - 다중 선택 기능 적용 */}
+                <div className="relative">
+                  <div className="flex items-center justify-between group">
+                    <label className="text-sm font-medium text-slate-600 group-hover:text-indigo-600 flex items-center gap-1.5 cursor-pointer" onClick={() => setShowPlatformSelector(!showPlatformSelector)}>
+                      ④ 마켓 수수료
+                      <span className="flex items-center gap-1 bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full text-[10px] font-bold hover:bg-indigo-100 transition-colors">
+                        {showPlatformSelector ? '닫기' : '플랫폼 선택'}
+                      </span>
+                    </label>
+                    <div className="relative w-36">
+                      <input
+                        type="number"
+                        name="marketFeeRate"
+                        value={inputs.marketFeeRate === 0 ? '' : inputs.marketFeeRate}
+                        onChange={handleChange}
+                        className="w-full pl-3 pr-8 py-2 text-right border border-slate-300 rounded-lg transition-all focus:ring-2 focus:outline-none text-sm font-mono bg-white text-slate-700 focus:ring-indigo-400 focus:border-indigo-400"
+                        placeholder="0"
+                        step="0.1"
+                      />
+                      <span className="absolute right-3 top-2 text-xs select-none text-slate-400">%</span>
+                    </div>
+                  </div>
+                  
+                  {/* 안내 문구 추가 */}
+                  <p className="text-[10px] text-slate-400 mt-1.5 text-right">
+                    * 마켓 수수료는 선택한 플랫폼의 평균값으로 계산됩니다.
+                  </p>
+
+                  {/* 플랫폼 선택 패널 */}
+                  {showPlatformSelector && (
+                    <div className="absolute left-0 top-10 w-full z-50 bg-white rounded-lg shadow-xl border border-slate-200 p-4 animate-fade-in-up">
+                      <div className="flex justify-between items-center mb-3 pb-2 border-b border-slate-100">
+                        <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                          <Check size={14} className="text-indigo-600" />
+                          이용중인 플랫폼 선택 (다중 선택)
+                        </h3>
+                        <button onClick={() => setShowPlatformSelector(false)} className="text-slate-400 hover:text-slate-600">
+                          <X size={16} />
+                        </button>
+                      </div>
+                      
+                      <div className="space-y-1 max-h-60 overflow-y-auto">
+                        {PLATFORMS.map((platform) => {
+                          const isSelected = selectedPlatformIds.includes(platform.id);
+                          return (
+                            <div 
+                              key={platform.id}
+                              onClick={() => handlePlatformToggle(platform.id)}
+                              className={`flex justify-between items-center p-2 rounded-md cursor-pointer transition-colors text-xs ${isSelected ? 'bg-indigo-50 border border-indigo-100' : 'hover:bg-slate-50 border border-transparent'}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <div className={`w-4 h-4 rounded border flex items-center justify-center ${isSelected ? 'bg-indigo-600 border-indigo-600' : 'border-slate-300 bg-white'}`}>
+                                  {isSelected && <Check size={10} className="text-white" />}
+                                </div>
+                                <span className={`font-medium ${isSelected ? 'text-indigo-900' : 'text-slate-600'}`}>
+                                  {platform.name}
+                                </span>
+                              </div>
+                              <div className="text-right">
+                                <span className={`font-bold ${isSelected ? 'text-indigo-600' : 'text-slate-500'}`}>
+                                  {platform.rate}%
+                                </span>
+                                <span className="text-[10px] text-slate-400 block">
+                                  ({platform.range})
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <InputGroup label="⑤ 기타 (CS/사은품)" name="variableEtc" value={inputs.variableEtc} onChange={handleChange} />
+                
+                <div className="flex items-center justify-between bg-slate-50 p-3 rounded-lg border border-slate-100 mt-2">
+                  <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
+                    <input 
+                      type="checkbox" 
+                      checked={isVatChecked} 
+                      onChange={(e) => setIsVatChecked(e.target.checked)} 
+                      className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
+                    />
+                    <span>부가세(VAT) 포함 계산</span>
+                  </label>
+                  <span className={`text-sm font-medium ${isVatChecked ? 'text-indigo-600' : 'text-slate-300'}`}>
+                    {isVatChecked ? `+${fmt(vatAmount)}원` : '0원'}
+                  </span>
+                </div>
+              </div>
+
+              {/* 변동비 중간계산 */}
+              <div className="mt-4 flex justify-between items-center text-sm p-3 bg-slate-50 rounded-lg border border-slate-100">
+                <span className="text-slate-500">개당 공헌이익 (마진)</span>
+                <span className={`font-bold text-lg ${contributionMargin < 0 ? 'text-red-500' : 'text-indigo-600'}`}>
+                  {fmt(contributionMargin)}원
+                </span>
+              </div>
+            </section>
+
+            <hr className="border-t border-slate-100" />
+
+            {/* Section 2: 고정비 입력 */}
+            <section className="animate-fade-in-down">
+               <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span className="bg-indigo-100 text-indigo-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                월 고정비 (숨만 쉬어도 나가는 돈)
+              </h2>
+
+              {mode === 'lite' ? (
+                <div className="bg-blue-50/50 p-5 rounded-xl border border-blue-100 transition-all">
+                   <InputGroup label="💰 월 고정비 총 예산" name="fixedTotalLite" value={inputs.fixedTotalLite} onChange={handleChange} />
+                   <div className="flex items-start gap-2 mt-3 text-xs text-blue-600 bg-white/60 p-2 rounded">
+                     <Info size={14} className="mt-0.5 shrink-0" /> 
+                     <p>입력하신 데이터는 어디에도 저장되지 않습니다.<br/>대략적인 월 운영비(인건비+임대료+서버비)를 입력하세요.</p>
+                   </div>
+                </div>
+              ) : (
+                <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200 transition-all">
+                  <InputGroup label="인건비 (급여/4대보험)" name="labor" value={inputs.labor} onChange={handleChange} />
+                  <InputGroup label="임차료 (월세/관리비)" name="rent" value={inputs.rent} onChange={handleChange} />
+                  <InputGroup label="솔루션/서버비" name="solution" value={inputs.solution} onChange={handleChange} />
+                  <InputGroup label="운영/기타 잡비" name="fixedEtc" value={inputs.fixedEtc} onChange={handleChange} />
+                  <div className="border-t border-slate-200 pt-2 mt-2 flex justify-between items-center">
+                    <span className="text-sm font-medium text-slate-500">고정비 합계</span>
+                    <span className="text-base font-bold text-slate-700">{fmt(totalFixedCost)}원</span>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Section 3: 목표 및 결과 */}
+            <section className="bg-slate-800 text-white p-6 rounded-xl shadow-lg relative overflow-hidden transition-all duration-300 transform hover:scale-[1.01]">
+              {/* Background decoration */}
+              <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-5"></div>
+              <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-40 h-40 rounded-full bg-white opacity-5"></div>
+
+              <div className="relative z-10">
+                <h2 className="text-sm font-bold mb-6 flex items-center gap-2 text-yellow-400 uppercase tracking-wider">
+                  <TrendingUp size={18} /> 
+                  목표 설정 및 최종 결과
+                </h2>
+                
+                <div className="mb-6 bg-slate-700/50 p-4 rounded-lg border border-slate-600">
+                  <label className="block text-xs text-slate-300 mb-2 font-medium">이번 달 목표 판매량 (개)</label>
+                  <div className="flex items-center">
+                    <input 
+                      type="number" 
+                      name="targetQuantity"
+                      value={inputs.targetQuantity}
+                      onChange={handleChange}
+                      className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-white focus:outline-none focus:border-yellow-500 text-right font-mono text-xl"
+                    />
+                    <span className="ml-2 text-sm text-slate-400">개</span>
+                  </div>
+                </div>
+
+                <div className="space-y-3 mb-6 text-sm text-slate-300 border-t border-slate-600/50 pt-4">
+                  <div className="flex justify-between items-center">
+                    <span>개당 고정비 부담분</span>
+                    <span className="font-mono">{fmt(Math.round(fixedPerUnit))}원</span>
+                  </div>
+                  <div className="flex justify-between items-center font-bold text-white">
+                    <span>최종 원가 (변동+고정)</span>
+                    <span className="font-mono text-lg">{fmt(Math.round(finalUnitCost))}원</span>
+                  </div>
+                </div>
+
+                <div className="bg-white/10 rounded-xl p-5 text-center backdrop-blur-sm border border-white/10 shadow-inner">
+                  <p className="text-sm text-slate-300 mb-2 font-medium">BEP 달성 목표 ROAS</p>
+                  
+                  {isImpossible ? (
+                    <div className="animate-pulse">
+                      <div className="text-red-400 font-bold text-lg flex items-center justify-center gap-2 mb-1">
+                        <AlertTriangle size={24} /> 이익 실현 불가
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="text-5xl font-black text-yellow-400 tracking-tight drop-shadow-md">
+                        {Math.round(bepRoas)}%
+                      </div>
+                      <p className="text-xs text-slate-400 mt-2">
+                         광고비로 <span className="text-white font-bold">{fmt(profitBeforeAds)}원</span>(개당)까지 쓸 수 있습니다.
+                      </p>
+                    </div>
+                  )}
+                </div>
+                
+                <div className={`mt-4 text-center text-xs font-medium px-4 py-2 rounded-full bg-black/20 ${statusColor}`}>
+                  {statusMessage}
+                </div>
+                
+                {isImpossible && (
+                  <div className="mt-3 p-3 bg-red-500/10 rounded text-xs text-red-200 text-center leading-relaxed border border-red-500/20">
+                    현재 <strong>판매가</strong>가 <strong>총 원가</strong>(변동비+고정비)보다 낮습니다.<br/>
+                    가격을 올리거나, 고정비를 줄이거나, 판매량을 늘려야 합니다.
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <footer className="text-center text-slate-400 text-xs py-4">
+          <p className="font-medium text-slate-500">Growth Company Builder Breakfast</p>
+          <p className="mt-1">Copyright © Breakfast. All rights reserved.</p>
+        </footer>
+
+      </div>
+    </div>
+  );
+};
+
+// 재사용 가능한 입력 컴포넌트
+const InputGroup = ({ label, name, value, onChange, highlight = false }) => (
+  <div className="flex items-center justify-between group">
+    <label className={`text-sm font-medium transition-colors ${highlight ? 'text-indigo-900 font-bold' : 'text-slate-600 group-hover:text-indigo-600'}`}>
+      {label}
+    </label>
+    <div className="relative w-36">
+      <input
+        type="number"
+        name={name}
+        value={value === 0 ? '' : value}
+        onChange={onChange}
+        className={`w-full pl-3 pr-8 py-2 text-right border rounded-lg transition-all focus:ring-2 focus:outline-none text-sm font-mono
+          ${highlight 
+            ? 'border-indigo-300 bg-indigo-50 text-indigo-900 focus:ring-indigo-500 font-bold' 
+            : 'border-slate-300 bg-white text-slate-700 focus:ring-indigo-400 focus:border-indigo-400'}`}
+        placeholder="0"
+      />
+      <span className={`absolute right-3 top-2 text-xs select-none ${highlight ? 'text-indigo-400' : 'text-slate-400'}`}>₩</span>
+    </div>
+  </div>
+);
+
+export default BepRoasCalculator;
