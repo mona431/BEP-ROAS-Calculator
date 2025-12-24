@@ -172,14 +172,14 @@ export default function Calculator() {
 
               <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 text-left border border-white/20 shadow-lg max-w-lg w-full">
                 <p className="text-indigo-50 text-sm mb-4 leading-relaxed font-light">
-                  Breakfast uses verified logic, not guesswork. Calculate your exact BEP ROAS to turn uncertain numbers into clear growth indicators.
+                  Breakfast는 막연한 감이 아닌, 검증된 논리로 움직입니다. 정확한 BEP ROAS를 계산해 불확실한 숫자를 명확한 성장의 지표로 바꿔드립니다.
                 </p>
                 
                 <div className="bg-indigo-900/40 rounded-xl p-3 text-xs text-indigo-100 flex gap-3 items-start border border-indigo-500/30">
                   <Info size={16} className="text-yellow-400 mt-0.5 shrink-0" />
                   <div>
-                    <span className="font-bold text-yellow-400 block mb-1">What is BEP ROAS?</span>
-                    The <span className="text-white border-b border-indigo-400/50 font-medium">minimum advertising efficiency</span> needed to break even.
+                    <span className="font-bold text-yellow-400 block mb-1">BEP ROAS란?</span>
+                    손익분기점(Break-even Point)을 달성하기 위해 필요한 <span className="text-white border-b border-indigo-400/50 font-medium">최소한의 광고 효율</span>을 의미합니다.
                   </div>
                 </div>
               </div>
@@ -196,7 +196,7 @@ export default function Calculator() {
                   : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`}
             >
               <ShieldCheck size={18} />
-              Lite Mode (Privacy)
+              간편 모드 (보안)
             </button>
             <button 
               onClick={() => setMode('pro')}
@@ -206,7 +206,7 @@ export default function Calculator() {
                   : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`}
             >
               <PieChart size={18} />
-              Pro Mode (Detailed)
+              상세 모드 (분석)
             </button>
           </div>
 
@@ -217,14 +217,14 @@ export default function Calculator() {
               <div className="flex items-center gap-3 mb-5">
                 <span className="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-sm">1</span>
                 <h2 className="text-base font-bold text-slate-700 uppercase tracking-wide">
-                   Variable Cost Per Unit
+                   개당 변동비 (1개 팔 때 비용)
                 </h2>
               </div>
               
               <div className="space-y-3 bg-white pl-4 border-l-2 border-indigo-100">
-                <InputGroup label="① Selling Price" name="sellingPrice" value={inputs.sellingPrice} onChange={handleChange} highlight />
-                <InputGroup label="② Cost Price" name="costPrice" value={inputs.costPrice} onChange={handleChange} />
-                <InputGroup label="③ Packing & Shipping" name="packingShipping" value={inputs.packingShipping} onChange={handleChange} />
+                <InputGroup label="① 판매가 (객단가)" name="sellingPrice" value={inputs.sellingPrice} onChange={handleChange} highlight />
+                <InputGroup label="② 매입원가" name="costPrice" value={inputs.costPrice} onChange={handleChange} />
+                <InputGroup label="③ 포장/배송비" name="packingShipping" value={inputs.packingShipping} onChange={handleChange} />
                 
                 {/* Platform Selector */}
                 <div className="relative py-1">
@@ -233,10 +233,10 @@ export default function Calculator() {
                       className="text-sm font-medium text-slate-600 group-hover:text-primary flex items-center gap-2 cursor-pointer" 
                       onClick={() => setShowPlatformSelector(!showPlatformSelector)}
                     >
-                      ④ Market Fee
+                      ④ 마켓 수수료
                       <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold transition-all
                         ${showPlatformSelector ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600'}`}>
-                        {showPlatformSelector ? 'Close' : 'Select Platform'}
+                        {showPlatformSelector ? '닫기' : '플랫폼 선택'}
                       </span>
                     </div>
                     <div className="relative w-40">
@@ -254,7 +254,7 @@ export default function Calculator() {
                   </div>
                   
                   <p className="text-[10px] text-slate-400 mt-1 text-right">
-                    * Calculates average fee of selected platforms
+                    * 마켓 수수료는 선택한 플랫폼의 평균값으로 계산됩니다.
                   </p>
 
                   <AnimatePresence>
@@ -268,7 +268,7 @@ export default function Calculator() {
                         <div className="flex justify-between items-center p-3 border-b border-slate-50 bg-slate-50/50">
                           <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2">
                             <Check size={14} className="text-indigo-600" />
-                            Select Platforms (Multiple)
+                            이용중인 플랫폼 선택 (다중 선택)
                           </h3>
                           <button onClick={() => setShowPlatformSelector(false)} className="text-slate-400 hover:text-slate-600 p-1 hover:bg-slate-200 rounded-full transition-colors">
                             <X size={14} />
@@ -311,7 +311,7 @@ export default function Calculator() {
                   </AnimatePresence>
                 </div>
 
-                <InputGroup label="⑤ Misc (CS/Gifts)" name="variableEtc" value={inputs.variableEtc} onChange={handleChange} />
+                <InputGroup label="⑤ 기타 (CS/사은품)" name="variableEtc" value={inputs.variableEtc} onChange={handleChange} />
                 
                 <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100 mt-2 transition-colors hover:border-slate-200">
                   <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
@@ -326,7 +326,7 @@ export default function Calculator() {
                         <Check size={10} strokeWidth={4} />
                       </span>
                     </div>
-                    <span>Include VAT (10%)</span>
+                    <span>부가세(VAT) 포함 계산</span>
                   </label>
                   <span className={`text-sm font-mono font-medium ${isVatChecked ? 'text-indigo-600' : 'text-slate-300'}`}>
                     {isVatChecked ? `+${fmt(vatAmount)}` : '0'} ₩
@@ -335,7 +335,7 @@ export default function Calculator() {
               </div>
 
               <div className="mt-5 flex justify-between items-center text-sm p-4 bg-indigo-50/50 rounded-xl border border-indigo-100">
-                <span className="text-slate-600 font-medium">Contribution Margin (Profit)</span>
+                <span className="text-slate-600 font-medium">개당 공헌이익 (마진)</span>
                 <span className={`font-mono font-bold text-lg ${contributionMargin < 0 ? 'text-destructive' : 'text-indigo-600'}`}>
                   {fmt(contributionMargin)} ₩
                 </span>
@@ -349,7 +349,7 @@ export default function Calculator() {
                <div className="flex items-center gap-3 mb-5">
                 <span className="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-sm">2</span>
                 <h2 className="text-base font-bold text-slate-700 uppercase tracking-wide">
-                   Monthly Fixed Costs
+                   월 고정비 (숨만 쉬어도 나가는 돈)
                 </h2>
               </div>
 
@@ -362,10 +362,10 @@ export default function Calculator() {
                     exit={{ opacity: 0, x: 10 }}
                     className="bg-blue-50/40 p-5 rounded-2xl border border-blue-100"
                   >
-                     <InputGroup label="💰 Total Monthly Budget" name="fixedTotalLite" value={inputs.fixedTotalLite} onChange={handleChange} />
+                     <InputGroup label="💰 월 고정비 총 예산" name="fixedTotalLite" value={inputs.fixedTotalLite} onChange={handleChange} />
                      <div className="flex items-start gap-2 mt-4 text-xs text-blue-600 bg-white/80 p-3 rounded-lg border border-blue-100/50">
                        <Info size={14} className="mt-0.5 shrink-0" /> 
-                       <p>Data is not saved permanently on the server in Lite mode unless you click save.<br/>Enter estimate for Labor + Rent + Server + Tools.</p>
+                       <p>입력하신 데이터는 어디에도 저장되지 않습니다.<br/>대략적인 월 운영비(인건비+임대료+서버비)를 입력하세요.</p>
                      </div>
                   </motion.div>
                 ) : (
@@ -376,12 +376,12 @@ export default function Calculator() {
                     exit={{ opacity: 0, x: -10 }}
                     className="space-y-3 bg-slate-50/50 p-5 rounded-2xl border border-slate-100"
                   >
-                    <InputGroup label="Labor (Salary/Insurance)" name="labor" value={inputs.labor} onChange={handleChange} />
-                    <InputGroup label="Rent & Utilities" name="rent" value={inputs.rent} onChange={handleChange} />
-                    <InputGroup label="Solutions & Server" name="solution" value={inputs.solution} onChange={handleChange} />
-                    <InputGroup label="Operations & Misc" name="fixedEtc" value={inputs.fixedEtc} onChange={handleChange} />
+                    <InputGroup label="인건비 (급여/4대보험)" name="labor" value={inputs.labor} onChange={handleChange} />
+                    <InputGroup label="임차료 (월세/관리비)" name="rent" value={inputs.rent} onChange={handleChange} />
+                    <InputGroup label="솔루션/서버비" name="solution" value={inputs.solution} onChange={handleChange} />
+                    <InputGroup label="운영/기타 잡비" name="fixedEtc" value={inputs.fixedEtc} onChange={handleChange} />
                     <div className="border-t border-slate-200 pt-3 mt-3 flex justify-between items-center">
-                      <span className="text-sm font-medium text-slate-500">Total Fixed Costs</span>
+                      <span className="text-sm font-medium text-slate-500">고정비 합계</span>
                       <span className="text-base font-mono font-bold text-slate-700">{fmt(totalFixedCost)} ₩</span>
                     </div>
                   </motion.div>
@@ -398,11 +398,11 @@ export default function Calculator() {
               <div className="relative z-10 p-8">
                 <h2 className="text-base font-bold mb-8 flex items-center gap-3 text-yellow-400 uppercase tracking-widest">
                   <TrendingUp size={20} /> 
-                  Target & Final Result
+                  목표 설정 및 최종 결과
                 </h2>
                 
                 <div className="mb-8 bg-white/5 p-5 rounded-2xl border border-white/10 backdrop-blur-sm">
-                  <label className="block text-xs text-slate-300 mb-2 font-bold uppercase tracking-wide">Target Monthly Sales (Units)</label>
+                  <label className="block text-xs text-slate-300 mb-2 font-bold uppercase tracking-wide">이번 달 목표 판매량 (개)</label>
                   <div className="flex items-center relative">
                     <input 
                       type="number" 
@@ -411,28 +411,28 @@ export default function Calculator() {
                       onChange={handleChange}
                       className="w-full bg-transparent border-b border-slate-600 py-2 text-white focus:outline-none focus:border-yellow-400 text-right font-mono text-3xl font-bold transition-colors"
                     />
-                    <span className="ml-2 text-sm text-slate-400 font-medium absolute right-0 -bottom-5">Units</span>
+                    <span className="ml-2 text-sm text-slate-400 font-medium absolute right-0 -bottom-5">개</span>
                   </div>
                 </div>
 
                 <div className="space-y-4 mb-8 text-sm text-slate-300 border-t border-white/10 pt-6">
                   <div className="flex justify-between items-center">
-                    <span className="opacity-80">Fixed Cost Per Unit</span>
+                    <span className="opacity-80">개당 고정비 부담분</span>
                     <span className="font-mono text-white">{fmt(Math.round(fixedPerUnit))} ₩</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="opacity-80">Final Unit Cost (Var + Fixed)</span>
+                    <span className="opacity-80">최종 원가 (변동+고정)</span>
                     <span className="font-mono text-xl font-bold text-white">{fmt(Math.round(finalUnitCost))} ₩</span>
                   </div>
                 </div>
 
                 <div className="bg-gradient-to-b from-white/10 to-white/5 rounded-2xl p-6 text-center backdrop-blur-md border border-white/10 shadow-inner mb-6">
-                  <p className="text-sm text-indigo-200 mb-3 font-medium uppercase tracking-wide">Target ROAS to Break Even</p>
+                  <p className="text-sm text-indigo-200 mb-3 font-medium uppercase tracking-wide">BEP 달성 목표 ROAS</p>
                   
                   {isImpossible ? (
                     <div className="animate-pulse">
                       <div className="text-destructive font-bold text-2xl flex items-center justify-center gap-2 mb-2">
-                        <AlertTriangle size={28} /> Impossible
+                        <AlertTriangle size={28} /> 이익 실현 불가
                       </div>
                     </div>
                   ) : (
@@ -441,7 +441,7 @@ export default function Calculator() {
                         {Math.round(bepRoas)}%
                       </div>
                       <p className="text-xs text-slate-400 mt-3 font-light">
-                         Max ad spend per unit: <span className="text-white font-bold font-mono text-sm">{fmt(profitBeforeAds)} ₩</span>
+                         광고비로 <span className="text-white font-bold font-mono text-sm">{fmt(profitBeforeAds)}원</span>(개당)까지 쓸 수 있습니다.
                       </p>
                     </div>
                   )}
@@ -453,8 +453,8 @@ export default function Calculator() {
                 
                 {isImpossible && (
                   <div className="mt-4 p-4 bg-destructive/20 rounded-xl text-xs text-red-100 text-center leading-relaxed border border-destructive/30">
-                    Your <strong>Selling Price</strong> is lower than <strong>Total Cost</strong>.<br/>
-                    You must raise prices, cut fixed costs, or increase volume.
+                    현재 <strong>판매가</strong>가 <strong>총 원가</strong>(변동비+고정비)보다 낮습니다.<br/>
+                    가격을 올리거나, 고정비를 줄이거나, 판매량을 늘려야 합니다.
                   </div>
                 )}
               </div>
@@ -464,7 +464,7 @@ export default function Calculator() {
                <Link href="/history">
                 <Button variant="outline" className="gap-2">
                   <History size={16} />
-                  History
+                  계산 기록
                 </Button>
                </Link>
                <Button 
@@ -473,7 +473,7 @@ export default function Calculator() {
                 className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200"
               >
                 {isPending ? <RefreshCw className="animate-spin" size={16} /> : <Save size={16} />}
-                Save Calculation
+                계산 저장
               </Button>
             </div>
 
@@ -483,7 +483,7 @@ export default function Calculator() {
         {/* Footer */}
         <footer className="text-center text-slate-400 text-xs py-6 opacity-60 hover:opacity-100 transition-opacity">
           <p className="font-medium">Growth Company Builder Breakfast</p>
-          <p className="mt-1">Copyright © Breakfast. All rights reserved.</p>
+          <p className="mt-1">© Breakfast. All rights reserved.</p>
         </footer>
 
       </motion.div>

@@ -17,7 +17,7 @@ export default function History() {
                  <ArrowLeft size={20} />
                </Button>
              </Link>
-             <h1 className="text-3xl font-display font-bold text-slate-800">History</h1>
+             <h1 className="text-3xl font-display font-bold text-slate-800">계산 기록</h1>
           </div>
         </div>
 
@@ -32,10 +32,10 @@ export default function History() {
              <div className="bg-slate-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                 <TrendingUp className="text-slate-300" size={32} />
              </div>
-             <h3 className="text-lg font-bold text-slate-700">No calculations yet</h3>
-             <p className="text-slate-400 mt-2 mb-6">Save your first calculation to see it here.</p>
+             <h3 className="text-lg font-bold text-slate-700">아직 계산 기록이 없습니다</h3>
+             <p className="text-slate-400 mt-2 mb-6">첫 번째 계산을 저장하면 여기에 나타납니다.</p>
              <Link href="/">
-               <Button>Go to Calculator</Button>
+               <Button>계산기로 가기</Button>
              </Link>
           </div>
         ) : (
@@ -62,19 +62,19 @@ export default function History() {
                   
                   <div className="grid grid-cols-2 gap-4 text-sm">
                      <div>
-                       <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">Selling Price</div>
+                       <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">판매가</div>
                        <div className="font-mono font-medium text-slate-700">{inputs.sellingPrice.toLocaleString()} ₩</div>
                      </div>
                      <div>
-                       <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">Target Sales</div>
-                       <div className="font-mono font-medium text-slate-700">{inputs.targetQuantity} Units</div>
+                       <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">목표 판매량</div>
+                       <div className="font-mono font-medium text-slate-700">{inputs.targetQuantity} 개</div>
                      </div>
                      <div>
-                       <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">Profit/Unit</div>
+                       <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">개당 이익</div>
                        <div className="font-mono font-medium text-slate-700">{Math.round(result.profitBeforeAds).toLocaleString()} ₩</div>
                      </div>
                      <div>
-                       <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">Total Fixed</div>
+                       <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">총 고정비</div>
                        <div className="font-mono font-medium text-slate-700">
                          {(inputs.mode === 'lite' ? inputs.fixedTotalLite : 
                            (inputs.labor + inputs.rent + inputs.solution + inputs.fixedEtc)
