@@ -28,17 +28,17 @@ export default function Calculator() {
   const [selectedPlatformIds, setSelectedPlatformIds] = useState<string[]>(['naver']);
 
   const [inputs, setInputs] = useState({
-    sellingPrice: 39000,
-    costPrice: 15000,
-    packingShipping: 3000,
-    marketFeeRate: 4.8,
-    variableEtc: 500,
-    fixedTotalLite: 3000000,
-    labor: 2500000,
-    rent: 1000000,
-    solution: 100000,
-    fixedEtc: 400000,
-    targetQuantity: 500
+    sellingPrice: 0,
+    costPrice: 0,
+    packingShipping: 0,
+    marketFeeRate: 0,
+    variableEtc: 0,
+    fixedTotalLite: 0,
+    labor: 0,
+    rent: 0,
+    solution: 0,
+    fixedEtc: 0,
+    targetQuantity: 0
   });
 
   // --- Calculation Logic ---
