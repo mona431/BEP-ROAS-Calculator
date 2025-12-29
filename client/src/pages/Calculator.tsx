@@ -171,9 +171,11 @@ export default function Calculator() {
               </div>
 
               <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 text-left border border-white/20 shadow-lg max-w-lg w-full">
-                <p className="text-indigo-50 text-sm mb-4 leading-relaxed font-light">
-                  Breakfast는 막연한 감이 아닌, 검증된 논리로 움직입니다. 정확한 BEP ROAS를 계산해 불확실한 숫자를 명확한 성장의 지표로 바꿔드립니다.
-                </p>
+                  <p className="text-indigo-50 text-sm mb-4 leading-relaxed font-medium">
+                      Breakfast는 막연한 감이 아닌, 검증된 논리로 움직입니다.
+                      <br />
+                      정확한 BEP ROAS를 계산해 불확실한 숫자를 명확한 성장의 지표로 바꿔드립니다.
+                  </p>
                 
                 <div className="bg-indigo-900/40 rounded-xl p-3 text-xs text-indigo-100 flex gap-3 items-start border border-indigo-500/30">
                   <Info size={16} className="text-yellow-400 mt-0.5 shrink-0" />
@@ -217,7 +219,7 @@ export default function Calculator() {
               <div className="flex items-center gap-3 mb-5">
                 <span className="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-sm">1</span>
                 <h2 className="text-base font-bold text-slate-700 uppercase tracking-wide">
-                   개당 변동비 (1개 팔 때 비용)
+                   개당 변동비
                 </h2>
               </div>
               
@@ -349,7 +351,7 @@ export default function Calculator() {
                <div className="flex items-center gap-3 mb-5">
                 <span className="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-sm">2</span>
                 <h2 className="text-base font-bold text-slate-700 uppercase tracking-wide">
-                   월 고정비 (숨만 쉬어도 나가는 돈)
+                   월 고정비
                 </h2>
               </div>
 
@@ -440,7 +442,7 @@ export default function Calculator() {
                       <div className="text-6xl font-black text-yellow-400 tracking-tighter drop-shadow-lg font-display">
                         {Math.round(bepRoas)}%
                       </div>
-                      <p className="text-xs text-slate-400 mt-3 font-light">
+                      <p className="text-xs text-slate-400 mt-3 font-medium">
                          광고비로 <span className="text-white font-bold font-mono text-sm">{fmt(profitBeforeAds)}원</span>(개당)까지 쓸 수 있습니다.
                       </p>
                     </div>
